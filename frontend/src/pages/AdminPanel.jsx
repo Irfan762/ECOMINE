@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useContext } from 'react';
+import React, { useState, useEffect, useContext, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../services/api';
 import { AppContext } from '../context/AppContext';
@@ -14,10 +14,28 @@ const AdminPanel = () => {
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
   const [showAddUserModal, setShowAddUserModal] = useState(false);
+  const fetchData = useCallback(async () => {
+    setLoading(true);
+    try {
+      const [usersRes, statsRes, demoRes] = await Promise.all([
+        api.get('/admin/users'),
+        api.get('/admin/stats'),
+        api.get('/demo/requests')
+      ]);
+      
+      setUsers(usersRes.data);
+      setStats(statsRes.data);
+      setDemoRequests(demoRes.data);
+    } catch (err) {
+      showNotification('Failed to fetch admin data', 'error');
+    } finally {
+      setLoading(false);
+    }
+  }, [showNotification]);
 
   useEffect(() => {
     fetchData();
-  }, []);
+  }, [fetchData]);
 
   const handleCreateUser = async (e) => {
     e.preventDefault();
@@ -40,24 +58,7 @@ const AdminPanel = () => {
     }
   };
 
-  const fetchData = async () => {
-    setLoading(true);
-    try {
-      const [usersRes, statsRes, demoRes] = await Promise.all([
-        api.get('/admin/users'),
-        api.get('/admin/stats'),
-        api.get('/demo/requests')
-      ]);
-      
-      setUsers(usersRes.data);
-      setStats(statsRes.data);
-      setDemoRequests(demoRes.data);
-    } catch (err) {
-      showNotification('Failed to fetch admin data', 'error');
-    } finally {
-      setLoading(false);
-    }
-  };
+
 
   const handleUpdateStatus = async (userId, status) => {
     try {
