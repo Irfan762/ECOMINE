@@ -1,160 +1,316 @@
-.analytics {
-  padding: 2rem;
-  animation: fadeIn 0.5s ease-in;
-}
+/* ==========================================================================
+   ECOMINE ENTERPRISE ANALYTICS & HOTSPOTS STYLES
+   ========================================================================== */
 
-.analytics-header {
-  margin-bottom: 2rem;
-}
-
-.analytics-header h2 {
-  font-size: 2rem;
-  color: var(--primary);
-  margin-bottom: 0.5rem;
-}
-
-.analytics-header p {
-  color: var(--text-muted);
-}
-
-.analytics-summary {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 1rem;
-  margin-bottom: 2rem;
-}
-
-.summary-card {
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 1.5rem;
-  backdrop-filter: blur(20px);
-  text-align: center;
-}
-
-.summary-card h4 {
-  color: var(--text-muted);
-  font-size: 0.9rem;
-  margin-bottom: 0.5rem;
-}
-
-.summary-value {
-  color: var(--primary);
-  font-size: 1.5rem;
-  font-weight: 700;
-}
-
-.analytics-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
-  gap: 1.5rem;
-}
-
-.metric-card {
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 1.5rem;
-  backdrop-filter: blur(20px);
-  transition: all 0.3s ease;
-  min-height: 350px;
-}
-
-.chart-container {
-  min-height: 400px;
-}
-
-.metric-card:hover {
-  border-color: var(--primary-accent);
-  background: var(--bg-card);
-  opacity: 0.9;
-}
-
-.metric-card h3 {
-  color: var(--primary);
-  margin-bottom: 1rem;
-  font-size: 1.1rem;
-}
-
-.hotspot-item,
-.confidence-item,
-.trend-item,
-.compliance-item {
-  margin-bottom: 1rem;
-  padding-bottom: 1rem;
-  border-bottom: 1px solid var(--border);
-}
-
-.hotspot-item:last-child,
-.confidence-item:last-child,
-.trend-item:last-child,
-.compliance-item:last-child {
-  border-bottom: none;
-  margin-bottom: 0;
-  padding-bottom: 0;
-}
-
-.item-label,
-.label {
-  color: var(--text-main);
-  font-size: 0.9rem;
-  display: block;
-  margin-bottom: 0.5rem;
-}
-
-.progress-bar {
-  background: var(--glass);
-  border-radius: 10px;
-  height: 8px;
-  overflow: hidden;
-  margin-top: 0.5rem;
-}
-
-.progress-fill {
-  background: linear-gradient(90deg, var(--primary), var(--primary-accent));
-  height: 100%;
-  border-radius: 10px;
-  transition: width 0.5s ease;
-}
-
-.confidence-data,
-.trend-data,
-.compliance-data {
+.enterprise-analytics {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 20px;
 }
 
-.confidence-item,
-.trend-item,
-.compliance-item {
+.analytics-loading-state,
+.analytics-empty-card {
+  padding: 40px;
+  text-align: center;
   display: flex;
-  justify-content: space-between;
+  flex-direction: column;
   align-items: center;
+  gap: 16px;
 }
 
-.confidence-badge,
-.status {
+.empty-icon {
   color: var(--primary);
+}
+
+.empty-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.empty-desc {
+  font-size: 13px;
+  color: var(--text-secondary);
+  max-width: 500px;
+}
+
+/* Header Banner */
+.analytics-header-card {
+  padding: 20px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(135deg, var(--bg-surface) 0%, var(--bg-surface-elevated) 100%);
+  border: 1px solid var(--border-default);
+}
+
+.header-meta-left {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 650px;
+}
+
+.badge-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.analytics-page-title {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--text-primary);
+  letter-spacing: -0.02em;
+}
+
+.analytics-page-desc {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.analytics-portfolio-stats {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.portfolio-stat-pill {
+  padding: 8px 14px;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  display: flex;
+  flex-direction: column;
+}
+
+.stat-sub {
+  font-size: 10px;
+  color: var(--text-tertiary);
   font-weight: 600;
-  font-size: 0.85rem;
+  text-transform: uppercase;
 }
 
-.details {
-  color: var(--text-muted);
-  font-size: 0.8rem;
+.stat-main {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--text-primary);
+  margin-top: 2px;
+}
+
+/* 2x2 Charts Grid */
+.analytics-grid-layout {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+}
+
+.analytics-card {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.card-top-bar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.card-box-title {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.card-box-sub {
+  font-size: 11.5px;
+  color: var(--text-tertiary);
+  margin-top: 2px;
   display: block;
-  margin-top: 0.25rem;
 }
 
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
+.canvas-frame {
+  height: 260px;
+  position: relative;
+  width: 100%;
+}
+
+/* Circular Cascades */
+.circular-cascades-card {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.header-with-icon {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.text-green {
+  color: var(--primary);
+}
+
+.header-chips-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.metal-cascades-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.cascade-metal-box {
+  padding: 16px;
+  background-color: var(--bg-surface-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cascade-box-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.cascade-badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+
+.cascade-badge.fe { background: var(--primary-subtle); color: var(--primary); }
+.cascade-badge.al { background: var(--cyan-subtle); color: var(--cyan-500); }
+.cascade-badge.cu { background: var(--amber-subtle); color: var(--amber-500); }
+
+.cascade-stat {
+  font-size: 10.5px;
+  color: var(--text-tertiary);
+  font-weight: 600;
+}
+
+.cascade-loop {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px;
+  background-color: var(--bg-surface);
+  border-radius: var(--radius-xs);
+  border-left: 3px solid var(--primary);
+}
+
+.cascade-loop.tertiary {
+  border-left-color: var(--cyan-500);
+}
+
+.loop-tag {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.loop-desc {
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--text-secondary);
+}
+
+/* National Roadmap */
+.national-roadmap-card {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.planetary-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+
+.pb-item {
+  padding: 16px;
+  background-color: var(--bg-surface-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pb-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.pb-tag {
+  font-size: 10px;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: var(--text-tertiary);
+}
+
+.pb-status {
+  font-size: 9px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 3px;
+}
+
+.pb-status.safe { background: var(--primary-subtle); color: var(--primary); }
+.pb-status.monitor { background: var(--cyan-subtle); color: var(--cyan-500); }
+
+.pb-heading {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-top: 4px;
+}
+
+.pb-detail {
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+/* Responsive */
+@media (max-width: 1200px) {
+  .analytics-grid-layout {
+    grid-template-columns: 1fr;
   }
-  to {
-    opacity: 1;
-    transform: translateY(0);
+  .metal-cascades-grid {
+    grid-template-columns: 1fr;
+  }
+  .planetary-cards-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .analytics-header-card {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  .analytics-portfolio-stats {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+  .planetary-cards-grid {
+    grid-template-columns: 1fr;
   }
 }

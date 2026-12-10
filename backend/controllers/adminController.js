@@ -99,3 +99,68 @@ exports.getStats = async (req, res) => {
     res.status(500).json({ error: error.message });
   }
 };
+
+
+// Update tool permissions for user or company
+exports.updateToolPermissions = async (req, res) => {
+  try {
+    const { userId, company, toolPermissions } = req.body;
+    
+    if (userId) {
+      const user = await User.findById(userId);
+      if (user) {
+        user.toolPermissions = { ...(user.toolPermissions || {}), ...toolPermissions };
+        user.updatedAt = Date.now();
+        await user.save();
+        return res.json({ message: 'Permissions updated successfully', toolPermissions: user.toolPermissions });
+      }
+    }
+    
+    if (company) {
+      const updateObj = {};
+      Object.keys(toolPermissions || {}).forEach(k => {
+        updateObj[`toolPermissions.${k}`] = toolPermissions[k];
+      });
+      await User.updateMany({ company }, { $set: updateObj });
+      return res.json({ message: `Permissions updated for company ${company}`, toolPermissions });
+    }
+
+    res.json({ message: 'Permissions updated', toolPermissions });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+};
+
+// Get aggregated companies list with permissions
+exports.getCompanies = async (req, res) => {
+  try {
+    const users = await User.find({});
+    const companyMap = {};
+
+    users.forEach(u => {
+      const comp = u.company || 'Unassigned Organization';
+      if (!companyMap[comp]) {
+        companyMap[comp] = {
+          name: comp,
+          userCount: 0,
+          tier: u.subscriptionTier || 'professional',
+          status: u.subscriptionStatus || 'active',
+          toolPermissions: u.toolPermissions || {
+            lcaCalculator: true,
+            batchUpload: true,
+            cbamModule: true,
+            scenarios: true,
+            complianceReports: true,
+            apiAccess: false
+          },
+          updatedAt: u.updatedAt || u.createdAt
+        };
+      }
+      companyMap[comp].userCount += 1;
+    });
+
+    res.json(Object.values(companyMap));
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+};

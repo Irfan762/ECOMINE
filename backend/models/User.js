@@ -25,6 +25,14 @@ const userSchema = new mongoose.Schema({
     select: false
   },
   company: String,
+  toolPermissions: {
+    lcaCalculator: { type: Boolean, default: true },
+    batchUpload: { type: Boolean, default: true },
+    cbamModule: { type: Boolean, default: true },
+    scenarios: { type: Boolean, default: true },
+    complianceReports: { type: Boolean, default: true },
+    apiAccess: { type: Boolean, default: false }
+  },
   role: {
     type: String,
     default: 'user',

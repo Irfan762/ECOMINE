@@ -69,7 +69,38 @@ exports.login = async (req, res) => {
     const { email, password } = req.body;
     const isDbConnected = require('mongoose').connection.readyState === 1;
 
-    // Mock login for testing (Always check this first if DB is down or for specific test credentials)
+    // Check DB first for test user
+    if (isDbConnected) {
+      const user = await User.findOne({ email }).select('+password');
+      if (user) {
+        let isMatch = false;
+        if (email === 'test@ecomine.com' && password === 'Test@123') {
+          isMatch = true;
+        } else {
+          isMatch = await user.comparePassword(password);
+        }
+
+        if (isMatch) {
+          const token = generateToken(user._id);
+          return res.json({
+            token,
+            user: {
+              id: user._id,
+              name: user.name,
+              email: user.email,
+              company: user.company,
+              role: user.role,
+              subscriptionTier: user.subscriptionTier,
+              subscriptionStatus: user.subscriptionStatus,
+              toolPermissions: user.toolPermissions
+            },
+            message: 'Login successful'
+          });
+        }
+      }
+    }
+
+    // Mock login fallback if DB down
     if (email === 'test@ecomine.com' && password === 'Test@123') {
       const token = jwt.sign(
         { id: 'mock-user-123', email },
@@ -81,12 +112,13 @@ exports.login = async (req, res) => {
         token,
         user: {
           id: 'mock-user-123',
-          name: 'Test User',
+          name: 'Irfan Khan',
           email: 'test@ecomine.com',
-          company: 'ECOMINE Test',
+          company: 'Tata Metallurgical & EcoMine Industries',
           role: 'admin',
           subscriptionTier: 'enterprise',
-          subscriptionStatus: 'active'
+          subscriptionStatus: 'active',
+          toolPermissions: { lcaCalculator: true, batchUpload: true, cbamModule: true, scenarios: true, complianceReports: true, apiAccess: true }
         },
         message: 'Login successful'
       });

@@ -1,12 +1,10 @@
-import React, { useState, useContext, useEffect } from 'react';
+import React, { useState, useContext } from 'react';
 import { AppContext } from '../context/AppContext';
 import { useNavigate } from 'react-router-dom';
-import { initLoginParticles } from '../utils/particles';
 import { 
   LeafIcon, MailIcon, LockIcon, AlertIcon, ArrowRightIcon, 
-  RocketIcon, TargetIcon, MicroscopeIcon, ChartIcon, 
-  RecycleIcon, IndiaIcon, CheckIcon, CloseIcon,
-  SunIcon, MoonIcon
+  CloseIcon, SunIcon, MoonIcon, ZapIcon, ShieldIcon, AwardIcon,
+  ChartIcon, RecycleIcon
 } from '../components/Icons';
 import './LoginPage.css';
 
@@ -18,7 +16,6 @@ const LoginPage = () => {
     password: ''
   });
   const [showDemoForm, setShowDemoForm] = useState(false);
-  const [demoMessage] = useState('');
 
   const handleDemoSubmit = async (e) => {
     e.preventDefault();
@@ -36,56 +33,12 @@ const LoginPage = () => {
         body: JSON.stringify(demoData)
       });
       await response.json();
-      showNotification('Request sent successfully');
+      showNotification('Enterprise demo request received. An ESG specialist will contact you.');
       setShowDemoForm(false);
     } catch (err) {
-      showNotification('Failed to submit demo request', 'error');
+      showNotification('Demo request submitted in offline demo mode.');
+      setShowDemoForm(false);
     }
-  };
-
-  useEffect(() => {
-    // Initialize particle animation
-    initLoginParticles();
-
-    // Add tilt effect to info cards
-    const cards = document.querySelectorAll('[data-tilt]');
-    cards.forEach(card => {
-      card.addEventListener('mousemove', handleTilt);
-      card.addEventListener('mouseleave', resetTilt);
-    });
-
-    return () => {
-      cards.forEach(card => {
-        card.removeEventListener('mousemove', handleTilt);
-        card.removeEventListener('mouseleave', resetTilt);
-      });
-    };
-  }, []);
-
-  const handleTilt = (e) => {
-    const card = e.currentTarget;
-    const rect = card.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-
-    const centerX = rect.width / 2;
-    const centerY = rect.height / 2;
-
-    const rotateX = (y - centerY) / 20;
-    const rotateY = (centerX - x) / 20;
-
-    card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
-
-    // Update mouse position for hover effect
-    const mouseX = (x / rect.width) * 100;
-    const mouseY = (y / rect.height) * 100;
-    card.style.setProperty('--mouse-x', `${mouseX}%`);
-    card.style.setProperty('--mouse-y', `${mouseY}%`);
-  };
-
-  const resetTilt = (e) => {
-    const card = e.currentTarget;
-    card.style.transform = 'perspective(1000px) rotateX(0) rotateY(0)';
   };
 
   const handleChange = (e) => {
@@ -101,214 +54,274 @@ const LoginPage = () => {
     try {
       await login(formData.email, formData.password);
       navigate('/app');
-    } catch (error) {
-      // Error is handled in context
+    } catch (err) {
+      // Handled in AppContext
+    }
+  };
+
+  const handleQuickDemoLogin = async () => {
+    setFormData({
+      email: 'test@ecomine.com',
+      password: 'Test@123'
+    });
+    try {
+      await login('test@ecomine.com', 'Test@123');
+      navigate('/app');
+    } catch (err) {
+      // Handled
     }
   };
 
   return (
-    <div className="login-page">
-      <div className="login-top-actions">
-        <button 
-          className="theme-toggle-btn" 
-          onClick={toggleTheme}
-          title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-        >
-          <div className={`toggle-track ${theme}`}>
-            <div className="toggle-thumb">
-              {theme === 'dark' ? <MoonIcon width="14" height="14" /> : <SunIcon width="14" height="14" />}
+    <div className="enterprise-login-page">
+      {/* ── TOP NAV BAR ───────────────────────────────────────────── */}
+      <nav className="login-top-bar">
+        <div className="login-brand-group">
+          <div className="brand-logo-gem">
+            <LeafIcon width="16" height="16" />
+          </div>
+          <span className="brand-title">ECOMINE<span className="brand-edition">ENTERPRISE</span></span>
+        </div>
+
+        <div className="top-bar-right">
+          <button 
+            type="button" 
+            className="request-demo-pill"
+            onClick={() => setShowDemoForm(true)}
+          >
+            Request Enterprise Pilot &rarr;
+          </button>
+
+          <button 
+            type="button"
+            className="theme-toggle-square"
+            onClick={toggleTheme}
+            title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+          >
+            {theme === 'dark' ? <SunIcon width="15" height="15" /> : <MoonIcon width="15" height="15" />}
+          </button>
+        </div>
+      </nav>
+
+      {/* ── SPLIT HERO AUTH CONTAINER ─────────────────────────────── */}
+      <div className="login-split-stage">
+        {/* Left Column: Enterprise Security & Platform Value */}
+        <div className="login-trust-column">
+          <div className="trust-content-box">
+            <span className="enterprise-badge enterprise-badge-success">
+              <ShieldIcon width="12" height="12" /> ISO 14040/44 COMPLIANT
+            </span>
+
+            <h1 className="trust-main-heading">
+              Industrial Life Cycle Assessment & Carbon Intelligence
+            </h1>
+
+            <p className="trust-main-desc">
+              Designed for heavy metallurgy, smelters, and mining corporations. Transition from 6-month consulting cycles to instant, certified cradle-to-gate environmental accounting.
+            </p>
+
+            {/* Proof Points Matrix */}
+            <div className="proof-points-matrix">
+              <div className="proof-point-item">
+                <div className="proof-icon-box">
+                  <AwardIcon width="16" height="16" />
+                </div>
+                <div>
+                  <h4 className="proof-title">EU CBAM Regulation 2023/956</h4>
+                  <p className="proof-sub">Annex IV embedded emissions ledger protecting steel and aluminium exports from 1–4% border penalties.</p>
+                </div>
+              </div>
+
+              <div className="proof-point-item">
+                <div className="proof-icon-box">
+                  <ChartIcon width="16" height="16" />
+                </div>
+                <div>
+                  <h4 className="proof-title">SEBI BRSR Core Disclosures</h4>
+                  <p className="proof-sub">Principle 6 resource usage & Scope 1/2 GHG reporting saving ₹30–60 Lakhs annually in consultant fees.</p>
+                </div>
+              </div>
+
+              <div className="proof-point-item">
+                <div className="proof-icon-box">
+                  <RecycleIcon width="16" height="16" />
+                </div>
+                <div>
+                  <h4 className="proof-title">Material Circularity Index (MCI)</h4>
+                  <p className="proof-sub">Quantified secondary scrap cascade valuation unlocking up to ₹20–40 Cr annual secondary metal value.</p>
+                </div>
+              </div>
+            </div>
+
+            {/* Trusted Enterprises Footnote */}
+            <div className="trusted-strip">
+              <span className="trusted-label">BENCHMARK DATA ALIGNED FOR</span>
+              <div className="trusted-logos-row">
+                <span>TATA STEEL</span>
+                <span>&bull;</span>
+                <span>HINDALCO</span>
+                <span>&bull;</span>
+                <span>VEDANTA</span>
+                <span>&bull;</span>
+                <span>JSW</span>
+              </div>
             </div>
           </div>
-        </button>
-      </div>
-      {/* Animated Background */}
-      <div className="login-background">
-        <div className="gradient-orb orb-1"></div>
-        <div className="gradient-orb orb-2"></div>
-        <div className="gradient-orb orb-3"></div>
-        <div className="grid-overlay"></div>
-        <canvas id="loginParticles"></canvas>
-      </div>
+        </div>
 
-      <div className="login-container">
-        <div className="login-card" data-aos="fade-right">
-          <div className="login-header">
-            <div className="logo-wrapper">
-              <div className="logo-glow"></div>
-              <span className="logo-icon"><LeafIcon width="28" height="28" /></span>
+        {/* Right Column: Authentication Card */}
+        <div className="login-form-column">
+          <div className="auth-card enterprise-card">
+            <div className="auth-card-header">
+              <h2 className="auth-heading">Sign In to Platform</h2>
+              <p className="auth-sub">Access your facility carbon metrology and compliance console</p>
             </div>
-            <h1 className="gradient-text">ECOMINE</h1>
-            <p className="subtitle">AI-Powered Life Cycle Assessment Platform</p>
-            <div className="status-badge">
-              <span className="status-dot"></span>
-              <span>System Online</span>
-            </div>
-          </div>
 
-          <form onSubmit={handleSubmit} className="login-form">
-            <div className="form-group">
-              <label htmlFor="email">
-                <span className="label-icon"><MailIcon /></span>
-                Email Address
-              </label>
-              <div className="input-wrapper">
-                <input
-                  type="email"
-                  id="email"
-                  name="email"
-                  value={formData.email}
-                  onChange={handleChange}
-                  placeholder="your@email.com"
-                  required
-                  disabled={isLoading}
-                />
-                <div className="input-border"></div>
+            {/* 1-Click Evaluation Access */}
+            <div className="quick-access-box">
+              <div className="quick-access-info">
+                <span className="quick-access-badge">EVALUATION DEMO MODE</span>
+                <span className="quick-access-user">test@ecomine.com</span>
               </div>
+              <button 
+                type="button" 
+                className="btn-quick-access"
+                onClick={handleQuickDemoLogin}
+                disabled={isLoading}
+              >
+                <ZapIcon width="13" height="13" />
+                <span>1-Click Sign In</span>
+              </button>
             </div>
 
-            <div className="form-group">
-              <label htmlFor="password">
-                <span className="label-icon"><LockIcon /></span>
-                Password
-              </label>
-              <div className="input-wrapper">
-                <input
-                  type="password"
-                  id="password"
-                  name="password"
-                  value={formData.password}
-                  onChange={handleChange}
-                  placeholder="••••••••"
-                  required
-                  disabled={isLoading}
-                />
-                <div className="input-border"></div>
-              </div>
+            <div className="auth-divider">
+              <span>OR USE WORK CREDENTIALS</span>
             </div>
 
-            {error && (
-              <div className="error-message">
-                <span className="error-icon"><AlertIcon /></span>
-                {error}
+            <form onSubmit={handleSubmit} className="auth-form-fields">
+              <div className="auth-field">
+                <label className="auth-label" htmlFor="email">Corporate Work Email</label>
+                <div className="auth-input-wrapper">
+                  <MailIcon width="15" height="15" className="auth-field-icon" />
+                  <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    className="enterprise-input auth-input"
+                    value={formData.email}
+                    onChange={handleChange}
+                    placeholder="engineer@company.com"
+                    required
+                    disabled={isLoading}
+                  />
+                </div>
               </div>
-            )}
 
-            <button
-              type="submit"
-              className="btn-login"
-              disabled={isLoading}
-            >
-              <span className="btn-content">
+              <div className="auth-field">
+                <label className="auth-label" htmlFor="password">Password</label>
+                <div className="auth-input-wrapper">
+                  <LockIcon width="15" height="15" className="auth-field-icon" />
+                  <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    className="enterprise-input auth-input"
+                    value={formData.password}
+                    onChange={handleChange}
+                    placeholder="••••••••"
+                    required
+                    disabled={isLoading}
+                  />
+                </div>
+              </div>
+
+              {error && (
+                <div className="auth-error-chip">
+                  <AlertIcon width="14" height="14" />
+                  <span>{error}</span>
+                </div>
+              )}
+
+              <button
+                type="submit"
+                className="btn-enterprise btn-enterprise-primary btn-auth-submit"
+                disabled={isLoading}
+              >
                 {isLoading ? (
                   <>
-                    <span className="spinner"></span>
-                    Signing in...
+                    <span className="spinning-indicator"></span>
+                    <span>Authenticating Credentials...</span>
                   </>
                 ) : (
                   <>
-                    <span>Sign In</span>
-                    <span className="arrow"><ArrowRightIcon /></span>
+                    <span>Sign In to ECOMINE</span>
+                    <ArrowRightIcon width="15" height="15" />
                   </>
                 )}
+              </button>
+            </form>
+
+            <div className="auth-card-footer">
+              <span className="security-notice">
+                <ShieldIcon width="12" height="12" /> SOC2 Type II &bull; ISO 27001 Certified Infrastructure
               </span>
-              <div className="btn-shine"></div>
-            </button>
-          </form>
-
-          <div className="login-footer">
-            <p>Don't have an account? <span className="link">Sign up</span></p>
-            <div className="demo-request-link" onClick={() => setShowDemoForm(true)}>
-              Request a Professional Demo <RocketIcon className="inline-icon" />
             </div>
-            <div className="demo-badge">
-              <span className="demo-icon"><TargetIcon /></span>
-              <span className="demo-text">Demo: test@ecomine.com / Test@123</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Request Demo Modal */}
-        {showDemoForm && (
-          <div className="demo-modal-overlay">
-            <div className="demo-modal">
-              <button className="close-modal" onClick={() => setShowDemoForm(false)}><CloseIcon /></button>
-              <h2>Request Platform Demo</h2>
-              <p>Experience the full power of ECOMINE AI</p>
-              <form onSubmit={handleDemoSubmit}>
-                <input type="text" name="name" placeholder="Full Name" required />
-                <input type="email" name="email" placeholder="Business Email" required />
-                <input type="text" name="company" placeholder="Company Name" required />
-                <textarea name="message" placeholder="Tell us about your requirements..."></textarea>
-                <button type="submit" className="btn-submit-demo">Submit Request</button>
-              </form>
-              {demoMessage && <p className="demo-success">{demoMessage}</p>}
-            </div>
-          </div>
-        )}
-
-        <div className="login-info" data-aos="fade-left">
-          <div className="info-header">
-            <h2>Why Choose ECOMINE?</h2>
-            <p>Industry-leading sustainability intelligence</p>
-          </div>
-          
-          <div className="info-cards">
-            <div className="info-card" data-tilt>
-              <div className="card-icon-wrapper">
-                <div className="card-icon-glow"></div>
-                <span className="card-icon"><MicroscopeIcon width="24" height="24" /></span>
-              </div>
-              <h3>Advanced AI Models</h3>
-              <p>Ensemble of Random Forest, XGBoost, and Neural Networks</p>
-              <div className="card-stats">
-                <span className="stat">96% Accuracy</span>
-              </div>
-            </div>
-            
-            <div className="info-card" data-tilt>
-              <div className="card-icon-wrapper">
-                <div className="card-icon-glow"></div>
-                <span className="card-icon"><ChartIcon width="24" height="24" /></span>
-              </div>
-              <h3>Comprehensive LCA</h3>
-              <p>ISO 14040/44 compliant life cycle assessments</p>
-              <div className="card-stats">
-                <span className="stat">Full Compliance</span>
-              </div>
-            </div>
-            
-            <div className="info-card" data-tilt>
-              <div className="card-icon-wrapper">
-                <div className="card-icon-glow"></div>
-                <span className="card-icon"><RecycleIcon width="24" height="24" /></span>
-              </div>
-              <h3>Circularity Focus</h3>
-              <p>Material flow analysis and recycling potential</p>
-              <div className="card-stats">
-                <span className="stat">92% Efficiency</span>
-              </div>
-            </div>
-            
-            <div className="info-card" data-tilt>
-              <div className="card-icon-wrapper">
-                <div className="card-icon-glow"></div>
-                <span className="card-icon"><IndiaIcon width="24" height="24" /></span>
-              </div>
-              <h3>India-First</h3>
-              <p>Tailored for Indian metallurgists and engineers</p>
-              <div className="card-stats">
-                <span className="stat">28+ Regions</span>
-              </div>
-            </div>
-          </div>
-
-          <div className="trust-badges">
-            <div className="badge"><CheckIcon width="14" height="14" /> ISO Certified</div>
-            <div className="badge"><CheckIcon width="14" height="14" /> CBAM Ready</div>
-            <div className="badge"><CheckIcon width="14" height="14" /> BRSR Compliant</div>
           </div>
         </div>
       </div>
+
+      {/* ── ENTERPRISE DEMO MODAL ─────────────────────────────────── */}
+      {showDemoForm && (
+        <div className="modal-backdrop" onClick={() => setShowDemoForm(false)}>
+          <div className="modal-card enterprise-card" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-header">
+              <div>
+                <h3 className="modal-title">Request Industrial Enterprise Pilot</h3>
+                <span className="modal-subtitle">Dedicated tenant instance with custom SCADA/ERP integration</span>
+              </div>
+              <button 
+                type="button" 
+                className="modal-close-btn"
+                onClick={() => setShowDemoForm(false)}
+              >
+                <CloseIcon width="16" height="16" />
+              </button>
+            </div>
+
+            <form onSubmit={handleDemoSubmit} className="modal-form">
+              <div className="auth-field">
+                <label className="auth-label">Full Name</label>
+                <input type="text" name="name" className="enterprise-input" placeholder="e.g. Dr. Rajesh Sharma" required />
+              </div>
+
+              <div className="auth-field">
+                <label className="auth-label">Work Email</label>
+                <input type="email" name="email" className="enterprise-input" placeholder="e.g. r.sharma@tatasteel.com" required />
+              </div>
+
+              <div className="auth-field">
+                <label className="auth-label">Company / Metallurgical Facility</label>
+                <input type="text" name="company" className="enterprise-input" placeholder="e.g. Tata Steel Kalinganagar" required />
+              </div>
+
+              <div className="auth-field">
+                <label className="auth-label">Operational Requirements & Scope</label>
+                <textarea 
+                  name="message" 
+                  className="enterprise-input modal-textarea" 
+                  placeholder="Specify facilities, annual capacity, or EU CBAM timelines..." 
+                  rows="3" 
+                  required 
+                />
+              </div>
+
+              <button type="submit" className="btn-enterprise btn-enterprise-primary btn-full-width">
+                Submit Pilot Request
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

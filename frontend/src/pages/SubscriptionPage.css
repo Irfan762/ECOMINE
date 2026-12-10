@@ -1,184 +1,211 @@
-.subscription-container {
+/* ==========================================================================
+   ECOMINE ENTERPRISE SUBSCRIPTION PAGE STYLES
+   ========================================================================== */
+
+.enterprise-subscription-page {
   min-height: 100vh;
-  padding: 4rem 2rem;
-  background: radial-gradient(circle at top right, #1f2937, #111827);
-  color: #fff;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--bg-app);
+  color: var(--text-primary);
+}
+
+.sub-top-nav {
+  height: 60px;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border-subtle);
+  background-color: var(--bg-surface);
+}
+
+.sub-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+}
+
+.sub-header-container {
+  padding: 48px 24px 24px;
   display: flex;
   flex-direction: column;
   align-items: center;
-}
-
-.subscription-header {
   text-align: center;
-  margin-bottom: 4rem;
-  max-width: 800px;
+  gap: 10px;
+  max-width: 760px;
+  margin: 0 auto;
 }
 
-.subscription-header h1 {
-  font-size: 3.5rem;
+.sub-main-title {
+  font-family: var(--font-display);
+  font-size: 28px;
   font-weight: 800;
-  margin-bottom: 1.5rem;
-  background: linear-gradient(135deg, #4ade80, #2dd4bf);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
 }
 
-.subscription-header p {
-  font-size: 1.25rem;
-  color: #94a3b8;
-  line-height: 1.6;
+.sub-main-desc {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-secondary);
 }
 
-.plans-grid {
+.sub-message-banner {
+  max-width: 600px;
+  margin: 0 auto 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  border-radius: var(--radius-xs);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.sub-message-banner.success {
+  background-color: var(--primary-subtle);
+  border: 1px solid var(--primary-border);
+  color: var(--primary);
+}
+
+.sub-message-banner.error {
+  background-color: var(--rose-subtle);
+  border: 1px solid var(--rose-border);
+  color: var(--rose-500);
+}
+
+/* Plans Grid */
+.sub-plans-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 2rem;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  max-width: 1140px;
+  margin: 0 auto;
+  padding: 24px;
   width: 100%;
-  max-width: 1200px;
 }
 
 .plan-card {
-  background: rgba(31, 41, 55, 0.5);
-  backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 24px;
-  padding: 3rem 2rem;
+  padding: 28px;
   display: flex;
   flex-direction: column;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  gap: 20px;
   position: relative;
+  transition: var(--transition-fast);
 }
 
 .plan-card:hover {
-  transform: translateY(-10px);
-  border-color: rgba(74, 222, 128, 0.3);
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-lg);
 }
 
-.plan-card.recommended {
-  border-color: #4ade80;
-  background: rgba(31, 41, 55, 0.7);
-  box-shadow: 0 10px 30px rgba(74, 222, 128, 0.1);
+.plan-card.is-recommended {
+  border-color: var(--primary-border);
+  box-shadow: var(--primary-glow);
 }
 
-.recommended-badge {
+.recommended-ribbon {
   position: absolute;
-  top: 0;
+  top: -12px;
   left: 50%;
-  transform: translate(-50%, -50%);
-  background: linear-gradient(135deg, #4ade80, #2dd4bf);
-  color: #000;
-  padding: 0.5rem 1.5rem;
-  border-radius: 99px;
-  font-weight: 700;
-  font-size: 0.875rem;
-  text-transform: uppercase;
+  transform: translateX(-50%);
+  background-color: var(--primary);
+  color: #021a10;
+  font-size: 10px;
+  font-weight: 800;
   letter-spacing: 0.05em;
+  padding: 3px 12px;
+  border-radius: var(--radius-full);
+}
+
+.plan-card-header {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 
 .plan-name {
-  font-size: 1.5rem;
+  font-size: 17px;
   font-weight: 700;
-  margin-bottom: 1.5rem;
-  color: #f8fafc;
+  color: var(--text-primary);
 }
 
-.plan-price {
-  margin-bottom: 2.5rem;
+.plan-desc {
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+.plan-pricing-row {
   display: flex;
   align-items: baseline;
+  gap: 6px;
+  padding: 14px 0;
+  border-top: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-subtle);
 }
 
-.plan-price .amount {
-  font-size: 3rem;
+.plan-amount {
+  font-size: 32px;
   font-weight: 800;
-  color: #fff;
+  color: var(--text-primary);
 }
 
-.plan-price .period {
-  font-size: 1.125rem;
-  color: #94a3b8;
-  margin-left: 0.5rem;
+.plan-period {
+  font-size: 12px;
+  color: var(--text-tertiary);
 }
 
-.plan-features {
-  list-style: none;
-  padding: 0;
-  margin: 0 0 3rem 0;
-  flex-grow: 1;
-}
-
-.plan-features li {
+.plan-features-block {
   display: flex;
-  align-items: center;
-  gap: 1rem;
-  margin-bottom: 1rem;
-  color: #cbd5e1;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
 }
 
-.plan-features svg {
-  width: 1.25rem;
-  height: 1.25rem;
-  color: #4ade80;
-  flex-shrink: 0;
-}
-
-.subscribe-btn {
-  width: 100%;
-  padding: 1rem;
-  border-radius: 12px;
+.features-label {
+  font-size: 10px;
   font-weight: 700;
-  font-size: 1.125rem;
-  cursor: pointer;
-  transition: all 0.2s;
-  border: none;
+  color: var(--text-muted);
+  letter-spacing: 0.05em;
 }
 
-.subscribe-btn.primary {
-  background: linear-gradient(135deg, #4ade80, #2dd4bf);
-  color: #111827;
+.features-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  list-style: none;
 }
 
-.subscribe-btn.primary:hover {
-  filter: brightness(1.1);
-  transform: scale(1.02);
+.feature-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--text-secondary);
 }
 
-.subscribe-btn.secondary {
-  background: rgba(255, 255, 255, 0.1);
-  color: #fff;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+.feat-icon {
+  color: var(--primary);
+  flex-shrink: 0;
+  margin-top: 2px;
 }
 
-.subscribe-btn.secondary:hover {
-  background: rgba(255, 255, 255, 0.15);
-  border-color: rgba(255, 255, 255, 0.3);
+.plan-card-footer {
+  margin-top: auto;
 }
 
-.message-banner {
-  padding: 1rem 2rem;
-  border-radius: 12px;
-  margin-bottom: 2rem;
+.btn-plan-select {
   width: 100%;
-  max-width: 600px;
-  text-align: center;
+  height: 42px;
 }
 
-.message-banner.success {
-  background: rgba(74, 222, 128, 0.1);
-  color: #4ade80;
-  border: 1px solid rgba(74, 222, 128, 0.2);
-}
-
-.message-banner.error {
-  background: rgba(248, 113, 113, 0.1);
-  color: #f87171;
-  border: 1px solid rgba(248, 113, 113, 0.2);
-}
-
-@media (max-width: 768px) {
-  .subscription-header h1 {
-    font-size: 2.5rem;
+/* Responsive */
+@media (max-width: 960px) {
+  .sub-plans-grid {
+    grid-template-columns: 1fr;
+    max-width: 480px;
   }
 }
-

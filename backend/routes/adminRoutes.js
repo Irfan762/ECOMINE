@@ -1,6 +1,14 @@
 const express = require('express');
 const router = express.Router();
-const { getAllUsers, updateUserSubscription, deleteUser, getStats, createUser } = require('../controllers/adminController');
+const { 
+  getAllUsers, 
+  updateUserSubscription, 
+  deleteUser, 
+  getStats, 
+  createUser,
+  updateToolPermissions,
+  getCompanies
+} = require('../controllers/adminController');
 const { verifyToken } = require('../middleware/authMiddleware');
 const User = require('../models/User');
 
@@ -35,5 +43,7 @@ router.post('/users', createUser);
 router.put('/subscription', updateUserSubscription);
 router.delete('/users/:id', deleteUser);
 router.get('/stats', getStats);
+router.get('/companies', getCompanies);
+router.put('/permissions', updateToolPermissions);
 
 module.exports = router;

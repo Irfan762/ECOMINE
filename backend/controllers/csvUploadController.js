@@ -22,16 +22,43 @@ const storage = multer.diskStorage({
 const upload = multer({
   storage: storage,
   fileFilter: (req, file, cb) => {
-    if (file.mimetype === 'text/csv' || file.originalname.endsWith('.csv')) {
+    const isCsvExt = file.originalname.toLowerCase().endsWith('.csv');
+    const isCsvMime = [
+      'text/csv',
+      'text/plain',
+      'application/vnd.ms-excel',
+      'application/csv',
+      'text/comma-separated-values',
+      'application/octet-stream'
+    ].includes(file.mimetype);
+
+    if (isCsvExt || isCsvMime) {
       cb(null, true);
     } else {
-      cb(new Error('Only CSV files are allowed!'), false);
+      cb(new Error('Only CSV spreadsheet files are allowed!'), false);
     }
   },
   limits: {
-    fileSize: 10 * 1024 * 1024 // 10MB limit
+    fileSize: 100 * 1024 * 1024 // 100MB limit for high-throughput batch datasets
   }
 });
+
+// Middleware to gracefully catch Multer upload errors
+const handleUploadMiddleware = (req, res, next) => {
+  upload.single('csvFile')(req, res, (err) => {
+    if (err instanceof multer.MulterError) {
+      if (err.code === 'LIMIT_FILE_SIZE') {
+        return res.status(400).json({ 
+          error: 'File size exceeds limit. Maximum supported CSV file size is 100MB.' 
+        });
+      }
+      return res.status(400).json({ error: `File upload error: ${err.message}` });
+    } else if (err) {
+      return res.status(400).json({ error: err.message });
+    }
+    next();
+  });
+};
 
 // Location to grid zone mapper
 function mapLocationToGrid(location) {
@@ -59,12 +86,12 @@ function mapLocationToGrid(location) {
 // Parse CSV row to LCA inputs
 function parseCSVRow(row) {
   return {
-    metalType: (row.metalType || row.metal_type || row.Metal)?.toLowerCase(),
-    productionRoute: (row.productionRoute || row.production_route || row.Route || 'primary').toLowerCase(),
+    metalType: (row.metalType || row.metal_type || row.Metal)?.trim().toLowerCase(),
+    productionRoute: (row.productionRoute || row.production_route || row.Route || 'primary').trim().toLowerCase(),
     oreGrade: parseFloat(row.oreGrade || row.ore_grade || row.OreGrade || 2.5),
     gridZone: mapLocationToGrid(row.location || row.Location || row.gridZone),
-    transportMode: (row.transportMode || row.transport_mode || row.Transport || 'rail').toLowerCase(),
-    processingRoute: (row.processingRoute || row.processing_route || row.Processing || 'pyrometallurgy').toLowerCase(),
+    transportMode: (row.transportMode || row.transport_mode || row.Transport || 'rail').trim().toLowerCase(),
+    processingRoute: (row.processingRoute || row.processing_route || row.Processing || 'pyrometallurgy').trim().toLowerCase(),
     productionCapacity: parseInt(row.productionCapacity || row.production_capacity || row.Capacity || 10000),
     recycledContentPct: parseFloat(row.recycledContentPct || row.recycled_content || row.RecycledContent || 0),
     recycleRateEOL: parseFloat(row.recycleRateEOL || row.recycle_rate || row.RecycleRate || 0),
@@ -72,9 +99,9 @@ function parseCSVRow(row) {
     dataQualityScore: parseInt(row.dataQualityScore || row.data_quality || row.DataQuality || 3),
     carbonCreditPriceUSD: parseFloat(row.carbonCreditPriceUSD || row.carbon_price || row.CarbonPrice || 8),
     // Additional metadata
-    plantName: row.plantName || row.plant_name || row.PlantName || 'Unknown',
-    batchId: row.batchId || row.batch_id || row.BatchID || '',
-    productionDate: row.productionDate || row.production_date || row.Date || new Date().toISOString()
+    plantName: (row.plantName || row.plant_name || row.PlantName || 'Facility').trim(),
+    batchId: (row.batchId || row.batch_id || row.BatchID || '').trim(),
+    productionDate: (row.productionDate || row.production_date || row.Date || new Date().toISOString().split('T')[0]).trim()
   };
 }
 
@@ -83,11 +110,11 @@ function validateRow(row, rowIndex) {
   const errors = [];
   
   if (!row.metalType || !['aluminum', 'copper', 'steel'].includes(row.metalType)) {
-    errors.push(`Row ${rowIndex}: Invalid or missing metalType (must be aluminum, copper, or steel)`);
+    errors.push(`Row ${rowIndex}: Invalid metalType "${row.metalType}" (must be aluminum, copper, or steel)`);
   }
   
-  if (row.oreGrade && (row.oreGrade < 0.1 || row.oreGrade > 100)) {
-    errors.push(`Row ${rowIndex}: Invalid oreGrade (must be between 0.1 and 100)`);
+  if (row.oreGrade !== undefined && !isNaN(row.oreGrade) && (row.oreGrade < 0 || row.oreGrade > 100)) {
+    errors.push(`Row ${rowIndex}: Invalid oreGrade (must be between 0 and 100)`);
   }
   
   if (row.productionCapacity && row.productionCapacity < 0) {
@@ -97,169 +124,176 @@ function validateRow(row, rowIndex) {
   return errors;
 }
 
-// Process CSV file and run LCA calculations
+// Process CSV file and run LCA calculations with high-throughput streaming
 exports.uploadCSV = [
-  upload.single('csvFile'),
+  handleUploadMiddleware,
   async (req, res) => {
     try {
       if (!req.file) {
-        return res.status(400).json({ error: 'No file uploaded' });
+        return res.status(400).json({ error: 'No file uploaded. Please select a valid CSV spreadsheet.' });
       }
 
-      const results = [];
+      const previewResults = [];
       const errors = [];
       let rowIndex = 0;
+      let successfulCount = 0;
+      let failedCount = 0;
 
-      // Read and parse CSV
+      // Cumulative streaming summary (O(1) memory for 100k+ rows)
+      const summary = {
+        totalAssessments: 0,
+        byMetal: {},
+        byRoute: {},
+        aggregateMetrics: {
+          totalEnergy_GJ: 0,
+          totalCO2_kg: 0,
+          totalWater_L: 0,
+          totalWaste_kg: 0,
+          avgCircularity_MCI: 0,
+          totalCBAMExposure_USD: 0
+        },
+        topRecommendations: {},
+        complianceStatus: {
+          iso14040: 0,
+          cbamReady: 0,
+          sebiReady: 0
+        }
+      };
+
+      let sumMCI = 0;
+
+      // Stream CSV with backpressure handling
       const stream = fs.createReadStream(req.file.path)
         .pipe(csv())
         .on('data', (row) => {
           rowIndex++;
           try {
-            // Parse row
             const lcaInputs = parseCSVRow(row);
-            
-            // Validate row
             const validationErrors = validateRow(lcaInputs, rowIndex);
+
             if (validationErrors.length > 0) {
-              errors.push(...validationErrors);
+              failedCount++;
+              if (errors.length < 50) {
+                errors.push(...validationErrors);
+              }
               return;
             }
 
             // Run LCA calculation
             const lcaResult = LCA_ENGINE.runFullLCA(lcaInputs);
+            successfulCount++;
 
-            // Store result
-            results.push({
-              rowNumber: rowIndex,
-              plantName: lcaInputs.plantName,
-              batchId: lcaInputs.batchId,
-              productionDate: lcaInputs.productionDate,
-              inputs: lcaInputs,
-              results: lcaResult
-            });
+            // Accumulate metrics
+            const metal = lcaInputs.metalType || 'aluminum';
+            const route = lcaInputs.productionRoute || 'primary';
+            summary.byMetal[metal] = (summary.byMetal[metal] || 0) + 1;
+            summary.byRoute[route] = (summary.byRoute[route] || 0) + 1;
+
+            if (lcaResult.inventory?.totals) {
+              summary.aggregateMetrics.totalEnergy_GJ += (lcaResult.inventory.totals.energy_GJ || 0);
+              summary.aggregateMetrics.totalCO2_kg += (lcaResult.inventory.totals.co2_kg || 0);
+              summary.aggregateMetrics.totalWater_L += (lcaResult.inventory.totals.water_L || 0);
+              summary.aggregateMetrics.totalWaste_kg += (lcaResult.inventory.totals.waste_kg || 0);
+            }
+
+            sumMCI += (lcaResult.circularity?.MCI || 0);
+
+            if (lcaResult.financials?.annual_USD?.cbam_exposure) {
+              summary.aggregateMetrics.totalCBAMExposure_USD += lcaResult.financials.annual_USD.cbam_exposure;
+            }
+
+            // Collect top recommendations (sample up to first 200 rows)
+            if (rowIndex <= 200 && Array.isArray(lcaResult.recommendations)) {
+              lcaResult.recommendations.forEach(rec => {
+                const key = rec.stage || 'process';
+                if (!summary.topRecommendations[key]) {
+                  summary.topRecommendations[key] = {
+                    count: 0,
+                    avgSavingPct: 0,
+                    message: rec.message
+                  };
+                }
+                summary.topRecommendations[key].count++;
+                summary.topRecommendations[key].avgSavingPct += (rec.potential_saving_pct || 0);
+              });
+            }
+
+            // Keep preview results bounded to 50 rows for fast DOM rendering
+            if (previewResults.length < 50) {
+              previewResults.push({
+                rowNumber: rowIndex,
+                plantName: lcaInputs.plantName,
+                batchId: lcaInputs.batchId,
+                productionDate: lcaInputs.productionDate,
+                inputs: lcaInputs,
+                results: lcaResult
+              });
+            }
           } catch (error) {
-            errors.push(`Row ${rowIndex}: ${error.message}`);
+            failedCount++;
+            if (errors.length < 50) {
+              errors.push(`Row ${rowIndex}: ${error.message}`);
+            }
           }
         })
         .on('end', () => {
           // Clean up uploaded file
-          fs.unlinkSync(req.file.path);
+          try {
+            if (fs.existsSync(req.file.path)) {
+              fs.unlinkSync(req.file.path);
+            }
+          } catch (e) {}
 
-          // Generate summary statistics
-          const summary = generateSummary(results);
+          // Finalize summary metrics
+          summary.totalAssessments = successfulCount;
+          summary.complianceStatus.iso14040 = successfulCount;
+          summary.complianceStatus.cbamReady = successfulCount;
+          summary.complianceStatus.sebiReady = successfulCount;
+
+          if (successfulCount > 0) {
+            summary.aggregateMetrics.avgCircularity_MCI = parseFloat((sumMCI / successfulCount).toFixed(3));
+          }
+
+          Object.keys(summary.topRecommendations).forEach(key => {
+            const count = summary.topRecommendations[key].count;
+            if (count > 0) {
+              summary.topRecommendations[key].avgSavingPct = Math.round(summary.topRecommendations[key].avgSavingPct / count);
+            }
+          });
 
           // Send response
           res.json({
             success: true,
             totalRows: rowIndex,
-            successfulCalculations: results.length,
-            failedRows: errors.length,
+            successfulCalculations: successfulCount,
+            failedRows: failedCount,
             errors: errors,
             summary: summary,
-            results: results,
-            downloadLinks: {
-              detailedReport: `/api/csv/download-report/${req.file.filename}`,
-              summaryReport: `/api/csv/download-summary/${req.file.filename}`
-            }
+            results: previewResults
           });
         })
         .on('error', (error) => {
-          // Clean up uploaded file
-          if (fs.existsSync(req.file.path)) {
-            fs.unlinkSync(req.file.path);
-          }
-          res.status(500).json({ error: 'Error processing CSV file: ' + error.message });
+          try {
+            if (fs.existsSync(req.file.path)) {
+              fs.unlinkSync(req.file.path);
+            }
+          } catch (e) {}
+          res.status(500).json({ error: 'Error reading CSV spreadsheet: ' + error.message });
         });
 
     } catch (error) {
-      // Clean up uploaded file
       if (req.file && fs.existsSync(req.file.path)) {
-        fs.unlinkSync(req.file.path);
+        try { fs.unlinkSync(req.file.path); } catch (e) {}
       }
       res.status(500).json({ error: error.message });
     }
   }
 ];
 
-// Generate summary statistics
-function generateSummary(results) {
-  if (results.length === 0) {
-    return null;
-  }
-
-  const summary = {
-    totalAssessments: results.length,
-    byMetal: {},
-    byRoute: {},
-    aggregateMetrics: {
-      totalEnergy_GJ: 0,
-      totalCO2_kg: 0,
-      totalWater_L: 0,
-      totalWaste_kg: 0,
-      avgCircularity_MCI: 0,
-      totalCBAMExposure_USD: 0
-    },
-    topRecommendations: {},
-    complianceStatus: {
-      iso14040: results.length,
-      cbamReady: results.length,
-      sebiReady: results.length
-    }
-  };
-
-  results.forEach(item => {
-    const metal = item.inputs.metalType;
-    const route = item.inputs.productionRoute;
-    const result = item.results;
-
-    // Count by metal
-    summary.byMetal[metal] = (summary.byMetal[metal] || 0) + 1;
-
-    // Count by route
-    summary.byRoute[route] = (summary.byRoute[route] || 0) + 1;
-
-    // Aggregate metrics
-    summary.aggregateMetrics.totalEnergy_GJ += result.inventory.totals.energy_GJ;
-    summary.aggregateMetrics.totalCO2_kg += result.inventory.totals.co2_kg;
-    summary.aggregateMetrics.totalWater_L += result.inventory.totals.water_L;
-    summary.aggregateMetrics.totalWaste_kg += result.inventory.totals.waste_kg;
-    summary.aggregateMetrics.avgCircularity_MCI += result.circularity.MCI;
-    summary.aggregateMetrics.totalCBAMExposure_USD += result.financials.annual_USD.cbam_exposure;
-
-    // Collect recommendations
-    result.recommendations.forEach(rec => {
-      const key = rec.stage;
-      if (!summary.topRecommendations[key]) {
-        summary.topRecommendations[key] = {
-          count: 0,
-          avgSavingPct: 0,
-          message: rec.message
-        };
-      }
-      summary.topRecommendations[key].count++;
-      summary.topRecommendations[key].avgSavingPct += rec.potential_saving_pct;
-    });
-  });
-
-  // Calculate averages
-  summary.aggregateMetrics.avgCircularity_MCI = 
-    parseFloat((summary.aggregateMetrics.avgCircularity_MCI / results.length).toFixed(3));
-
-  // Average recommendations
-  Object.keys(summary.topRecommendations).forEach(key => {
-    summary.topRecommendations[key].avgSavingPct = 
-      Math.round(summary.topRecommendations[key].avgSavingPct / summary.topRecommendations[key].count);
-  });
-
-  return summary;
-}
-
 // Download CSV template
 exports.downloadTemplate = (req, res) => {
   const templatePath = path.join(__dirname, '../templates/lca-upload-template.csv');
   
-  // Create template if it doesn't exist
   if (!fs.existsSync(path.dirname(templatePath))) {
     fs.mkdirSync(path.dirname(templatePath), { recursive: true });
   }
@@ -282,8 +316,6 @@ aluminum,recycled,30,india_south,rail,pyrometallurgy,75000,90,95,12,2,8,Plant-D,
 // Get upload history
 exports.getUploadHistory = async (req, res) => {
   try {
-    // This would typically fetch from database
-    // For now, return mock data
     res.json({
       uploads: [
         {

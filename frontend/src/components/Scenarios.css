@@ -1,189 +1,351 @@
-.scenarios {
-  padding: 2rem;
-  animation: fadeIn 0.5s ease-in;
+/* ==========================================================================
+   ECOMINE ENTERPRISE SCENARIOS SIMULATOR STYLES
+   ========================================================================== */
+
+.enterprise-scenarios {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
 }
 
-.scenarios-header {
-  margin-bottom: 2rem;
+/* Header */
+.scenarios-header-card {
+  padding: 20px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(135deg, var(--bg-surface) 0%, var(--bg-surface-elevated) 100%);
+  border: 1px solid var(--border-default);
 }
 
-.scenarios-header h2 {
-  font-size: 2rem;
+.header-meta-left {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 720px;
+}
+
+.scenarios-page-title {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--text-primary);
+  letter-spacing: -0.02em;
+}
+
+.scenarios-page-desc {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.baseline-chip-box {
+  padding: 10px 16px;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.base-label {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+.base-values {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.base-div {
+  color: var(--text-tertiary);
+}
+
+/* ── WORKBENCH SPLIT ────────────────────────────────────────────────────── */
+.scenarios-workbench-layout {
+  display: grid;
+  grid-template-columns: 1.1fr 1.5fr;
+  gap: 20px;
+}
+
+.scenario-config-panel {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.panel-title-bar {
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.panel-title-text {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.panel-title-sub {
+  font-size: 11.5px;
+  color: var(--text-tertiary);
+}
+
+/* Templates */
+.templates-selector {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tpl-heading {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+.tpl-buttons-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tpl-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  background-color: var(--bg-surface-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xs);
+  cursor: pointer;
+  transition: var(--transition-fast);
+}
+
+.tpl-btn:hover {
+  background-color: var(--bg-surface-hover);
+  border-color: var(--border-strong);
+}
+
+.tpl-name {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.tpl-tag {
+  font-size: 9.5px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 3px;
+  background-color: var(--primary-subtle);
   color: var(--primary);
-  margin-bottom: 0.5rem;
 }
 
-.scenarios-header p {
+.scenario-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.scenario-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.field-label {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.btn-submit-scenario {
+  width: 100%;
+  margin-top: 6px;
+  height: 42px;
+}
+
+/* ── RIGHT COLUMN: ROSTER ───────────────────────────────────────────────── */
+.scenarios-roster-column {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.roster-header-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 6px;
+}
+
+.roster-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.roster-count {
+  font-size: 11px;
+  font-weight: 600;
   color: var(--text-muted);
 }
 
-.scenario-builder {
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 2rem;
-  backdrop-filter: blur(20px);
-  margin-bottom: 2rem;
-}
-
-.scenario-builder h3 {
-  color: var(--primary);
-  margin-bottom: 1.5rem;
-  font-size: 1.1rem;
-}
-
-.scenario-builder form {
+.scenarios-cards-list {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
-}
-
-.form-row {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-  gap: 1.5rem;
-}
-
-.form-section {
-  display: flex;
-  flex-direction: column;
-}
-
-.form-section label {
-  color: var(--text-main);
-  font-size: 0.9rem;
-  font-weight: 600;
-  margin-bottom: 0.5rem;
-}
-
-.form-section input,
-.form-section select {
-  background: var(--bg-main);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 0.75rem;
-  color: var(--text-main);
-  font-size: 0.95rem;
-  transition: all 0.3s ease;
-}
-
-.form-section input:focus,
-.form-section select:focus {
-  outline: none;
-  border-color: var(--primary);
-  box-shadow: 0 0 20px rgba(52, 211, 153, 0.2);
-}
-
-.scenario-builder .btn-submit {
-  background: linear-gradient(135deg, var(--primary), var(--primary-accent));
-  border: none;
-  border-radius: 8px;
-  padding: 1rem;
-  color: #ffffff;
-  font-size: 1rem;
-  font-weight: 700;
-  cursor: pointer;
-  transition: all 0.3s ease;
-}
-
-.scenario-builder .btn-submit:hover:not(:disabled) {
-  transform: translateY(-2px);
-  box-shadow: 0 10px 30px rgba(52, 211, 153, 0.4);
-}
-
-.scenarios-list {
-  margin-top: 2rem;
-}
-
-.scenarios-list h3 {
-  color: var(--primary);
-  margin-bottom: 1.5rem;
-  font-size: 1.1rem;
-}
-
-.scenario-cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 1.5rem;
+  gap: 14px;
 }
 
 .scenario-card {
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 1.5rem;
-  backdrop-filter: blur(20px);
-  transition: all 0.3s ease;
-}
-
-.scenario-card:hover {
-  border-color: var(--primary-accent);
-  transform: translateY(-4px);
-}
-
-.card-header {
+  padding: 18px;
   display: flex;
-  justify-content: space-between;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.sc-top-bar {
+  display: flex;
   align-items: flex-start;
-  margin-bottom: 1rem;
+  justify-content: space-between;
 }
 
-.card-header h4 {
-  color: var(--text-main);
-  margin: 0;
-  flex: 1;
+.sc-title-group {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
 }
 
-.btn-delete {
+.sc-badge {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.sc-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.btn-delete-sc {
   background: none;
   border: none;
   color: var(--text-muted);
   cursor: pointer;
-  font-size: 1.2rem;
-  transition: color 0.3s ease;
+  padding: 4px;
+  border-radius: 4px;
+  transition: var(--transition-fast);
 }
 
-.btn-delete:hover {
-  color: #F56565;
+.btn-delete-sc:hover {
+  color: var(--rose-500);
+  background-color: var(--rose-subtle);
 }
 
-.card-metrics {
+.sc-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  padding: 12px;
+  background-color: var(--bg-surface-elevated);
+  border-radius: var(--radius-xs);
+}
+
+.sc-metric-box {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
-  margin-bottom: 1rem;
 }
 
-.metric {
-  font-size: 0.9rem;
+.metric-label {
+  font-size: 10px;
   color: var(--text-muted);
+  font-weight: 600;
 }
 
-.card-footer {
-  border-top: 1px solid var(--border);
-  padding-top: 0.75rem;
+.metric-value {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-top: 2px;
 }
 
-.card-footer small {
-  color: var(--text-muted);
-  font-size: 0.8rem;
+.metric-value .unit {
+  font-size: 10.5px;
+  color: var(--text-tertiary);
 }
 
-.empty-state {
-  color: var(--text-muted);
+.metric-delta {
+  font-size: 15px;
+  font-weight: 800;
+  margin-top: 2px;
+}
+
+.metric-delta.green {
+  color: var(--primary);
+}
+
+.metric-delta.red {
+  color: var(--rose-500);
+}
+
+.sc-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.sc-details-chip {
+  font-size: 11px;
+  color: var(--text-tertiary);
+}
+
+.empty-scenarios-card {
+  padding: 40px;
   text-align: center;
-  padding: 2rem;
-  background: var(--bg-card);
-  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
 }
 
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
+.empty-sub {
+  font-size: 12px;
+  color: var(--text-secondary);
+  max-width: 440px;
+}
+
+/* Responsive */
+@media (max-width: 1200px) {
+  .scenarios-workbench-layout {
+    grid-template-columns: 1fr;
   }
-  to {
-    opacity: 1;
-    transform: translateY(0);
+}
+
+@media (max-width: 768px) {
+  .scenarios-header-card {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  .sc-metrics-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .sc-card-footer {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
   }
 }

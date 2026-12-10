@@ -8,6 +8,27 @@ export const AppProvider = ({ children }) => {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [currentAssessment, setCurrentAssessment] = useState(null);
   const [scenarios, setScenarios] = useState([]);
+  const [uploadedBatchDataset, setUploadedBatchDatasetState] = useState(() => {
+    try {
+      const saved = sessionStorage.getItem('ecomine_batch_dataset');
+      return saved ? JSON.parse(saved) : null;
+    } catch (e) {
+      return null;
+    }
+  });
+
+  const setUploadedBatchDataset = useCallback((data) => {
+    setUploadedBatchDatasetState(data);
+    try {
+      if (data) {
+        sessionStorage.setItem('ecomine_batch_dataset', JSON.stringify(data));
+      } else {
+        sessionStorage.removeItem('ecomine_batch_dataset');
+      }
+    } catch (e) {}
+  }, []);
+
+  const [preloadedCalculatorInputs, setPreloadedCalculatorInputs] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
   const [isInitializing, setIsInitializing] = useState(true);
   const [error, setError] = useState(null);
@@ -166,7 +187,11 @@ export const AppProvider = ({ children }) => {
     notification,
     showNotification,
     theme,
-    toggleTheme
+    toggleTheme,
+    uploadedBatchDataset,
+    setUploadedBatchDataset,
+    preloadedCalculatorInputs,
+    setPreloadedCalculatorInputs
   };
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

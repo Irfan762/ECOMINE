@@ -2,9 +2,12 @@ const express = require('express');
 const mongoose = require('mongoose');
 const cors = require('cors');
 const dotenv = require('dotenv');
+const path = require('path');
+const dns = require('dns');
+try { dns.setServers(['8.8.8.8', '1.1.1.1']); } catch(e) {}
 
 // Load environment variables
-dotenv.config();
+dotenv.config({ path: path.join(__dirname, '.env') });
 
 const app = express();
 
@@ -55,12 +58,13 @@ app.use('/api/assessments', require('./routes/assessmentRoutes'));
 app.use('/api/scenarios', require('./routes/scenarioRoutes'));
 app.use('/api/reports', require('./routes/reportRoutes'));
 app.use('/api/csv', require('./routes/csvRoutes'));
+app.use('/api/chat', require('./routes/chatRoutes'));
 
 // Base API route
 app.get('/api', (req, res) => {
   res.json({ 
     message: 'Welcome to the ECOMINE API 🌿', 
-    endpoints: ['/api/auth', '/api/assessments', '/api/scenarios', '/api/health'] 
+    endpoints: ['/api/auth', '/api/assessments', '/api/scenarios', '/api/chat', '/api/health'] 
   });
 });
 
@@ -77,5 +81,3 @@ app.use((err, req, res, next) => {
     message: err.message 
   });
 });
-
-
