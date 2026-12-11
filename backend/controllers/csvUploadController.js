@@ -3,6 +3,7 @@ const csv = require('csv-parser');
 const fs = require('fs');
 const path = require('path');
 const LCA_ENGINE = require('../utils/lcaEngine');
+const { generateEcoProfilePDF, generateEcoProfilePPTX } = require('../utils/ecoProfileGenerator');
 
 // Configure multer for file upload
 const storage = multer.diskStorage({
@@ -334,8 +335,45 @@ exports.getUploadHistory = async (req, res) => {
   }
 };
 
+// Shared handler to export a Batch CSV Eco-Profile in PDF or PPTX
+function exportBatchEcoProfile(format) {
+  return async (req, res) => {
+    try {
+      const { fileName, successfulCalculations, summary, results } = req.body || {};
+      if (!summary) {
+        return res.status(400).json({ error: 'Batch LCA summary is required to export eco-profile.' });
+      }
+      const payload = {
+        isBatch: true,
+        fileName: fileName || 'batch-dataset.csv',
+        successfulCalculations: successfulCalculations || summary.totalAssessments || 0,
+        summary,
+        results: Array.isArray(results) ? results.slice(0, 1) : []
+      };
+
+      const safeBase = (fileName || 'ecomine-batch').replace(/\.csv$/i, '').replace(/[^a-zA-Z0-9_-]/g, '_');
+      if (format === 'pptx') {
+        const buffer = await generateEcoProfilePPTX(payload);
+        res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.presentationml.presentation');
+        res.setHeader('Content-Disposition', `attachment; filename="${safeBase}-eco-profile.pptx"`);
+        return res.send(buffer);
+      }
+
+      const buffer = await generateEcoProfilePDF(payload);
+      res.setHeader('Content-Type', 'application/pdf');
+      res.setHeader('Content-Disposition', `attachment; filename="${safeBase}-eco-profile.pdf"`);
+      return res.send(buffer);
+    } catch (error) {
+      console.error(`Batch ${format.toUpperCase()} export error:`, error);
+      return res.status(500).json({ error: `Failed to generate batch ${format.toUpperCase()} eco-profile.` });
+    }
+  };
+}
+
 module.exports = {
   uploadCSV: exports.uploadCSV,
   downloadTemplate: exports.downloadTemplate,
-  getUploadHistory: exports.getUploadHistory
+  getUploadHistory: exports.getUploadHistory,
+  exportBatchPDF: exportBatchEcoProfile('pdf'),
+  exportBatchPPTX: exportBatchEcoProfile('pptx')
 };

@@ -108,10 +108,14 @@ const Reports = ({ onNavigate }) => {
     }
   };
 
-  const handleDownloadReport = async (reportId, fileName) => {
+  const handleDownloadReport = async (reportId, fileName, format = 'pdf') => {
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch(`http://localhost:5000/api/reports/${reportId}/download`, {
+      const endpoint = format === 'pptx'
+        ? `http://localhost:5000/api/reports/${reportId}/download/pptx`
+        : `http://localhost:5000/api/reports/${reportId}/download`;
+
+      const response = await fetch(endpoint, {
         method: 'GET',
         headers: {
           'Authorization': `Bearer ${token}`
@@ -126,12 +130,13 @@ const Reports = ({ onNavigate }) => {
       const url = window.URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.download = fileName || 'ecomine-compliance-report.pdf';
+      const baseName = (fileName || 'ecomine-eco-profile.pdf').replace(/\.pdf$/i, '');
+      link.download = format === 'pptx' ? `${baseName}.pptx` : `${baseName}.pdf`;
       document.body.appendChild(link);
       link.click();
       link.remove();
       window.URL.revokeObjectURL(url);
-      showNotification('Audit dossier downloaded successfully');
+      showNotification(`Eco-Profile ${format.toUpperCase()} downloaded successfully`);
     } catch (error) {
       console.error('Failed to download report:', error);
       showNotification('Failed to download report. Verify server connection.', 'error');
@@ -347,10 +352,20 @@ const Reports = ({ onNavigate }) => {
                         <button 
                           type="button"
                           className="btn-enterprise btn-enterprise-secondary btn-sm"
-                          onClick={() => handleDownloadReport(report._id, report.fileName)}
+                          onClick={() => handleDownloadReport(report._id, report.fileName, 'pdf')}
                         >
                           <DownloadIcon width="13" height="13" />
                           <span>PDF</span>
+                        </button>
+
+                        <button 
+                          type="button"
+                          className="btn-enterprise btn-enterprise-secondary btn-sm"
+                          onClick={() => handleDownloadReport(report._id, report.fileName, 'pptx')}
+                          title="Download 4-Slide PowerPoint Eco-Profile"
+                        >
+                          <DownloadIcon width="13" height="13" />
+                          <span>PPTX</span>
                         </button>
 
                         <button 
@@ -488,8 +503,16 @@ const Reports = ({ onNavigate }) => {
               </button>
               <button
                 type="button"
+                className="btn-enterprise btn-enterprise-secondary"
+                onClick={() => handleDownloadReport(previewReport._id, previewReport.fileName, 'pptx')}
+              >
+                <DownloadIcon width="14" height="14" />
+                <span>Download PPTX Deck</span>
+              </button>
+              <button
+                type="button"
                 className="btn-enterprise btn-enterprise-primary"
-                onClick={() => handleDownloadReport(previewReport._id, previewReport.fileName)}
+                onClick={() => handleDownloadReport(previewReport._id, previewReport.fileName, 'pdf')}
               >
                 <DownloadIcon width="14" height="14" />
                 <span>Download Official PDF Dossier</span>

@@ -187,6 +187,39 @@ const CSVUpload = ({ onNavigate }) => {
     showNotification('Downloaded calculated batch LCIA dataset');
   };
 
+  const handleDownloadBatchEcoProfile = async (format) => {
+    if (!results?.summary) return;
+    try {
+      const token = localStorage.getItem('token');
+      const response = await axios.post(
+        `http://localhost:5000/api/csv/export-${format}`,
+        {
+          fileName: uploadedFileInfo?.name || 'batch-dataset.csv',
+          successfulCalculations: results.successfulCalculations,
+          summary: results.summary,
+          results: results.results ? results.results.slice(0, 1) : []
+        },
+        {
+          headers: { 'Authorization': `Bearer ${token}` },
+          responseType: 'blob'
+        }
+      );
+
+      const safeBase = (uploadedFileInfo?.name || 'ecomine-batch').replace(/\.csv$/i, '');
+      const url = window.URL.createObjectURL(new Blob([response.data]));
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', `${safeBase}-eco-profile.${format}`);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(url);
+      showNotification(`Downloaded 4-page Eco-Profile (${format.toUpperCase()})`);
+    } catch (err) {
+      showNotification(`Failed to export Eco-Profile ${format.toUpperCase()}`, 'error');
+    }
+  };
+
   const handleLoadFacilityInCalculator = (item) => {
     if (!item) return;
     const inputs = item.inputs || {};
@@ -312,6 +345,22 @@ const CSVUpload = ({ onNavigate }) => {
             >
               <DownloadIcon width="13" height="13" />
               <span>Export Computed LCIA CSV</span>
+            </button>
+            <button 
+              type="button" 
+              className="btn-enterprise btn-enterprise-secondary btn-sm"
+              onClick={() => handleDownloadBatchEcoProfile('pdf')}
+            >
+              <DownloadIcon width="13" height="13" />
+              <span>Eco-Profile PDF</span>
+            </button>
+            <button 
+              type="button" 
+              className="btn-enterprise btn-enterprise-secondary btn-sm"
+              onClick={() => handleDownloadBatchEcoProfile('pptx')}
+            >
+              <DownloadIcon width="13" height="13" />
+              <span>Eco-Profile PPTX</span>
             </button>
             <button 
               type="button" 

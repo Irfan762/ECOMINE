@@ -5,7 +5,8 @@ const {
   getReports,
   getReport,
   deleteReport,
-  downloadReport
+  downloadReport,
+  downloadReportPPTX
 } = require('../controllers/reportController');
 const { verifyToken } = require('../middleware/authMiddleware');
 const { checkSubscription } = require('../middleware/subscriptionMiddleware');
@@ -27,8 +28,9 @@ router.get('/', getReports);
 // Get Single Report
 router.get('/:id', getReport);
 
-// Download Report
+// Download Report (PDF & PPTX)
 router.get('/:id/download', downloadReport);
+router.get('/:id/download/pptx', downloadReportPPTX);
 
 // Delete Report
 router.delete('/:id', deleteReport);

@@ -17,4 +17,8 @@ router.get('/template', csvUploadController.downloadTemplate);
 // Get upload history
 router.get('/history', csvUploadController.getUploadHistory);
 
+// Export batch Eco-Profile (PDF & PPTX)
+router.post('/export-pdf', csvUploadController.exportBatchPDF);
+router.post('/export-pptx', csvUploadController.exportBatchPPTX);
+
 module.exports = router;
